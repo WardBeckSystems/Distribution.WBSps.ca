@@ -1,6 +1,7 @@
 # Distribution.WBSps.ca
 
-The DISTRIBUTION rack of the Ward-Beck XTM: ten DAs (distribution amplifiers for streams), one rack.
+The DISTRIBUTION rack of the Ward-Beck XTM (the footer's OUTPUTS drop-up): ten DAs (distribution amplifiers for
+streams), DA and DA 2 … DA 10, one rack.
 
 A DA takes one stream, any width (1 … 64 channels): a SAP or RAVENNA stream heard on the network, or one of the
 Tap's own transmitters. It makes eight outputs of it. No audio is copied: each output is the **same stream announced
@@ -17,12 +18,12 @@ again; when the source is gone, they are withdrawn.
 
 | On the DA | |
 |---|---|
-| INPUT | the stream it distributes; the screen is green while that stream is heard; a click lists the streams |
-| OUTPUTS 1 … 8 | a screen with the output's name (a click names it; ENTER with nothing brings the default back), green while it is announced; the key beside it switches that output on or off |
-| ANNOUNCE | SAP · RAV · NMOS: where the outputs are announced |
+| INPUT | the stream it distributes, on a dot-matrix screen: green while that stream is heard (its multicast group and port under it), red otherwise; a click lists the streams, grouped SAP / RAVENNA / THIS TAP |
+| OUTPUTS 1 … 8 | a screen with the output's name (a click opens the dot keyboard to name it; ENTER with nothing brings the default back), green while it is announced, red while not; the key beside it switches that output on or off |
+| ANNOUNCE | SAP · RAV · NMOS: where the outputs are announced (SAP; RAVENNA by Bonjour + RTSP; the Tap's NMOS node as IS-04 senders) |
 
 The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) does the announcing
-(`apps/discovery/src/dist.rs`, `/api/dist`). `web/index.ts` draws and drives the rack, `web/dist.ts` polls the TAP,
-and `web/distribution.css` styles the screens and keys.
+(`apps/discovery/src/dist.rs`, `/api/dist`). `web/index.ts` draws and drives the rack, `web/dist.ts` polls the TAP (once a second, only while the rack is on
+screen), and `web/distribution.css` styles the screens and keys. Rest the pointer on any control for its API call.
 
 Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
