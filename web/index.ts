@@ -69,9 +69,8 @@ export class DistributionView {
   constructor(private el: HTMLElement) {}
 
   build(): this {
-    const shown = () => this.el.offsetParent !== null;
     dist.onChange(() => this.render());
-    dist.watch(shown);
+    dist.watch(this.el); // lazy: polled only while on screen
     this.render();
     this.el.addEventListener('click', (e) => this.click(e));
     this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches('[data-da-src], [data-da-name]')) this.click(e); });

@@ -7,6 +7,8 @@
  * the reply is the TAP's word on that DA.
  */
 
+import { ShownTimer } from '../../src/modules/visible-loop';
+
 const DAEMON = 'http://localhost:8467';
 
 export interface DaOut {
@@ -37,17 +39,15 @@ class Dist {
   online = false;
   private listeners = new Set<() => void>();
   private shape = '';
-  private timer = 0;
+  /** while a view watching shows (lazy: nothing while none does) */
+  private timer = new ShownTimer(1000, () => void this.poll());
   private busy = false;
 
   onChange(cb: () => void): () => void { this.listeners.add(cb); return () => this.listeners.delete(cb); }
   private emit(): void { this.listeners.forEach((cb) => cb()); }
 
-  watch(visible: () => boolean): void {
-    if (this.timer) return;
-    this.timer = window.setInterval(() => { if (visible()) void this.poll(); }, 1000);
-    if (visible()) void this.poll();
-  }
+  /** Poll while el (a view of this) is on screen; more than one view may watch */
+  watch(el: Element): void { this.timer.watch(el); }
 
   async poll(): Promise<void> {
     if (this.busy) return;
