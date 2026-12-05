@@ -1,0 +1,28 @@
+# Distribution.WBSps.ca
+
+The DISTRIBUTION rack of the Ward-Beck XTM: ten DAs (distribution amplifiers for streams), one rack.
+
+A DA takes one stream, any width (1 … 64 channels): a SAP or RAVENNA stream heard on the network, or one of the
+Tap's own transmitters. It makes eight outputs of it. No audio is copied: each output is the **same stream announced
+again under a new SDP**, with the same `c=` multicast group and `m=` port, and with
+
+| | |
+|---|---|
+| `s=` | the output's own name (default `<source> <n>`; named on the module) |
+| `o=` | its own session id, so a receiver sees eight sessions, not one |
+| `i=` | the source's `i=`, then `Distributed by DA.2 OUT 3 from <source>` |
+
+The outputs are announced on SAP, RAVENNA and / or NMOS. When the source's SDP changes, its outputs are announced
+again; when the source is gone, they are withdrawn.
+
+| On the DA | |
+|---|---|
+| INPUT | the stream it distributes; the screen is green while that stream is heard; a click lists the streams |
+| OUTPUTS 1 … 8 | a screen with the output's name (a click names it; ENTER with nothing brings the default back), green while it is announced; the key beside it switches that output on or off |
+| ANNOUNCE | SAP · RAV · NMOS: where the outputs are announced |
+
+The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) does the announcing
+(`apps/discovery/src/dist.rs`, `/api/dist`). `web/index.ts` draws and drives the rack, `web/dist.ts` polls the TAP,
+and `web/distribution.css` styles the screens and keys.
+
+Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.

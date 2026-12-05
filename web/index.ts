@@ -1,0 +1,148 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/**
+ * The DISTRIBUTION rack (user, 2026-12-04: "a new module called DISTRIBUTION … it takes in a single n channel wide
+ * stream and makes n copies … so 8 outs … with new names … they are really the same stream … but with new SDPs over
+ * top of them"): ten DAs, one rack. Each DA:
+ *
+ *   INPUT     the stream it distributes, any width: a SAP or RAVENNA stream heard on the network, or one of this
+ *             TAP's own transmitters. Its screen is green while that stream is heard; a click lists the streams.
+ *   OUTPUTS   eight: the same stream announced again, each under its own SDP (its own name, its own session).
+ *             A screen per output with its name (a click: the keyboard, to name it; ENTER with nothing: the
+ *             default), green while it is announced; the key beside it: that output on or off.
+ *   ANNOUNCE  where the outputs are announced: SAP, RAVENNA, NMOS.
+ *
+ * The TAP does it (apps/discovery dist.rs → /api/dist). No audio is copied: a receiver that takes an output takes
+ * the source's own multicast.
+ */
+
+import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
+import { dotName } from '../../src/views/xtm/lib/dot-name';
+import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
+import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
+import { dist, OUTS, type Da } from './dist';
+
+/** The rack: DA, DA.2 … DA.10. */
+export const DA_IDS = Array.from({ length: 10 }, (_, i) => (i ? `DA.${i + 1}` : 'DA'));
+
+const esc = (v: unknown): string =>
+  String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const model = (id: string) => id.replace('.', ' ');
+const PROTO: Record<string, string> = { sap: 'SAP', ravenna: 'RAVENNA', mine: 'THIS TAP' };
+const KEYS: [keyof Pick<Da, 'sap' | 'ravenna' | 'nmos'>, string, string][] = [
+  ['sap', 'SAP', 'Announce the outputs on SAP (239.255.255.255:9875)'],
+  ['ravenna', 'RAV', 'Announce the outputs on RAVENNA (Bonjour + RTSP)'],
+  ['nmos', 'NMOS', 'Put the outputs on the TAP\'s NMOS node (IS-04 senders)'],
+];
+const facts = (d: Da) => [d.channels ? `${d.channels} ch` : '', d.sample_rate ? `${d.sample_rate / 1000} kHz` : '', d.encoding ?? '', d.multicast_ip ? `${d.multicast_ip}:${d.port}` : ''].filter(Boolean).join(' · ');
+const live = (o: Da['outs'][number]) => o.on_sap || o.on_ravenna || o.on_nmos;
+
+function moduleHtml(id: string): string {
+  const d = dist.of(id);
+  const idle = dist.online ? '' : ' ir-idle';
+  const inName = !dist.online ? 'NO TAP' : d.from ? (d.from_name || d.from) : 'NO INPUT';
+  const inTitle = !dist.online ? 'needs the Ward-Beck Audio Tap: it announces the outputs'
+    : d.error ?? (d.from ? `${d.from_name} (${PROTO[d.protocol ?? ''] ?? d.protocol}) · ${facts(d)}` : 'Pick the stream to distribute');
+  const legend = d.heard && d.channels ? `INPUT · ${d.channels} CH${d.sample_rate ? ` · ${d.sample_rate / 1000} kHz` : ''}` : 'INPUT';
+  // the one stream every output is: its multicast group and port (the outputs carry no audio of their own)
+  const where = d.heard && d.multicast_ip ? `<span class="da-where" title="${esc(`Every output is this stream: ${d.multicast_ip}:${d.port}`)}">${dotName(d.multicast_ip, 11, '', 'green')}${dotName(`PORT ${d.port}`, 11, '', 'green')}</span>` : '';
+  const outs = d.outs.slice(0, OUTS).map((o) => {
+    const why = o.double ?? o.error ?? (live(o) ? `announced on ${[o.on_sap && 'SAP', o.on_ravenna && 'RAVENNA', o.on_nmos && 'NMOS'].filter(Boolean).join(', ')}` : o.on ? (d.from ? 'not announced yet' : 'no input') : 'off');
+    return `<div class="da-row">
+      <span class="da-name" data-da-name="${id}" data-da-out="${o.out}" role="button" tabindex="0" title="${esc(`OUT ${o.out}: ${o.name} (${why}). Click to name it`)}">${dotName(o.name, 8, '', live(o) ? 'green' : 'red')}</span>
+      <button type="button" class="wbs-key${o.on ? ' active' : ''}" data-da-on="${id}" data-da-out="${o.out}" aria-pressed="${o.on}" title="${esc(`OUT ${o.out} ${o.on ? 'on' : 'off'}`)}">${o.out}</button>
+    </div>`;
+  }).join('');
+  const keys = KEYS.map(([k, l, t]) => `<button type="button" class="wbs-key${d[k] ? ' active' : ''}" data-da-key="${id}" data-da-k="${k}" aria-pressed="${d[k]}" title="${esc(t)}">${l}</button>`).join('');
+  return `<section class="wbs-mod ir-mod da-mod" data-da="${id}" data-rack-units="1" aria-label="${esc(`${model(id)} Distribution`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(model(id))}</span></div>
+    <div class="wbs-mod-does">Distribution</div>
+    <div class="wbs-mod-grp da-in${idle}" data-title="${esc(legend)}">
+      <span class="da-src" data-da-src="${id}" role="button" tabindex="0" title="${esc(inTitle)}">${dotName(inName, 8, '', dist.online && d.heard ? 'green' : 'red')}</span>
+      ${where}
+    </div>
+    <div class="wbs-mod-grp da-outs${idle}" data-title="OUTPUTS">${outs}</div>
+    <div class="wbs-mod-grp${idle}" data-title="ANNOUNCE"><div class="wbs-keys" style="--wbs-keys:3">${keys}</div></div>
+  </section>`;
+}
+
+export class DistributionView {
+  constructor(private el: HTMLElement) {}
+
+  build(): this {
+    const shown = () => this.el.offsetParent !== null;
+    dist.onChange(() => this.render());
+    dist.watch(shown);
+    this.render();
+    this.el.addEventListener('click', (e) => this.click(e));
+    this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches('[data-da-src], [data-da-name]')) this.click(e); });
+    registerApiHover((el) => this.apiOf(el));
+    return this;
+  }
+
+  private render(): void {
+    if (document.querySelector('.dm-menu, .dm-kbd-back')) return; // a list or the keyboard open over a screen keeps it
+    this.el.innerHTML = `<div class="wbs-bay ir-bay da-bay">${DA_IDS.map(moduleHtml).join('')}</div>`;
+  }
+
+  private click(e: Event): void {
+    const t = e.target as HTMLElement;
+    const src = t.closest<HTMLElement>('[data-da-src]');
+    if (src) {
+      e.preventDefault();
+      if (dotMenuOpenFrom(src)) { closeDotMenu(); return; }
+      if (!dist.online) return;
+      const id = src.dataset.daSrc!;
+      const choices: DotChoice[] = [{ value: '', label: 'NO INPUT' }, ...dist.sources.map((s) => ({
+        value: s.key, label: `${s.name}${s.channels ? ` (${s.channels})` : ''}`, group: PROTO[s.protocol] ?? s.protocol.toUpperCase(),
+        title: [s.multicast_ip && `${s.multicast_ip}:${s.port}`, s.sample_rate && `${s.sample_rate / 1000} kHz`].filter(Boolean).join(' · '),
+      }))];
+      openDotMenu(src, choices, dist.of(id).from, (v) => dist.set(id, { from: v }), undefined, `${model(id)} input`);
+      return;
+    }
+    const nm = t.closest<HTMLElement>('[data-da-name]');
+    if (nm) {
+      e.preventDefault();
+      if (!dist.online) return;
+      const id = nm.dataset.daName!, out = +nm.dataset.daOut!;
+      const o = dist.of(id).outs[out - 1];
+      openDotKeyboard({
+        title: `${model(id)} OUT ${out}`, value: o?.named ? o.name : '', max: 24,
+        words: Object.values(dist.das).flatMap((d) => d.outs.filter((x) => x.named).map((x) => x.name)),
+        done: (v) => { dist.set(id, { out, name: v }); },
+      });
+      return;
+    }
+    const on = t.closest<HTMLElement>('button[data-da-on]');
+    if (on) {
+      const id = on.dataset.daOn!, out = +on.dataset.daOut!;
+      dist.set(id, { out, on: !dist.of(id).outs[out - 1]?.on });
+      return;
+    }
+    const key = t.closest<HTMLElement>('button[data-da-key]');
+    if (key) {
+      const id = key.dataset.daKey!, k = key.dataset.daK as 'sap' | 'ravenna' | 'nmos';
+      dist.set(id, { [k]: !dist.of(id)[k] });
+    }
+  }
+
+  /** What a DA control is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
+  private apiOf(el: Element): ApiTarget | null {
+    if (!this.el.contains(el)) return null;
+    const h = el as HTMLElement;
+    const id = h.dataset?.daSrc ?? h.dataset?.daName ?? h.dataset?.daOn ?? h.dataset?.daKey;
+    if (!id) return null;
+    const d = dist.of(id);
+    const module = `${model(id)} Distribution`;
+    const does = 'One stream, any width, announced again as eight outputs: the same multicast under new SDPs (own name, own session)';
+    const at = (body: Record<string, unknown>, control: string, value: string, range: string, read: string): ApiTarget =>
+      ({ module, does, control, value, range, method: 'POST', path: '/api/dist', body: { id, ...body }, read: `/api/dist → das["${id}"]${read}` });
+    if (h.dataset.daSrc) return at({ from: d.from || '<source key>' }, 'INPUT', d.from_name || 'nothing', 'a key from GET /api/dist → sources; "" nothing', '.from');
+    const out = +(h.dataset.daOut ?? 0);
+    const o = d.outs[out - 1];
+    if (h.dataset.daName && o) return at({ out, name: o.name }, `OUT ${out} name`, o.name, 'text, up to 64; "" the default', `.outs[${out - 1}].name`);
+    if (h.dataset.daOn && o) return at({ out, on: !o.on }, `OUT ${out}`, o.on ? 'on' : 'off', 'true | false', `.outs[${out - 1}].on`);
+    const k = h.dataset.daK as 'sap' | 'ravenna' | 'nmos' | undefined;
+    if (k) return at({ [k]: !d[k] }, k === 'ravenna' ? 'RAVENNA' : k.toUpperCase(), String(d[k]), 'true | false', `.${k}`);
+    return null;
+  }
+}

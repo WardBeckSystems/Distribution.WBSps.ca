@@ -1,0 +1,18 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* The DISTRIBUTION rack (Distribution.WBSps.ca/web/index.ts): ten DAs. Materials and ink from the theme tokens;
+   the screens are the red / green dot-matrix of every theme (css/components/dot-name.css). */
+.da-mod { gap: 4px; }
+/* INPUT: the stream's screen, the module's width */
+.da-in .da-src { display: block; cursor: pointer; }
+.da-in .da-src .dm-name { max-width: none; }
+/* OUTPUTS: eight lines on the row pitch, a name screen and its key */
+.da-where { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.da-where .dm-name { max-width: none; }
+/* the eight outputs spread over the face (no empty module face), big enough to read across the room */
+.da-mod > .da-outs { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+.da-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--wbs-keyw, 19px); gap: 4px; align-items: center; }
+.da-row .da-name { display: block; min-width: 0; cursor: pointer; }
+.da-row .dm-name { max-width: none; }
+.da-row .wbs-key { width: var(--wbs-keyw, 19px); }
+:is(.da-src, .da-name):is(:hover, :focus-visible) { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
+.ir-idle :is(.da-src, .da-name) { cursor: default; outline: none; }
