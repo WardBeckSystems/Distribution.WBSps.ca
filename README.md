@@ -23,7 +23,16 @@ again; when the source is gone, they are withdrawn.
 | ANNOUNCE | SAP · RAV · NMOS: where the outputs are announced (SAP; RAVENNA by Bonjour + RTSP; the Tap's NMOS node as IS-04 senders) |
 
 The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) does the announcing
-(`apps/discovery/src/dist.rs`, `/api/dist`). `web/index.ts` draws and drives the rack, `web/dist.ts` polls the TAP (once a second, only while the rack is on
+(this repo's `rust/`, crate `wbs-dist`, `/api/dist`, through the Tap's Discovery). `web/index.ts` draws and drives the rack, `web/dist.ts` polls the TAP (once a second, only while the rack is on
 screen), and `web/distribution.css` styles the screens and keys. Rest the pointer on any control for its API call.
+
+## Layout
+
+The face and the engine go together, one repo:
+
+| | |
+|---|---|
+| `web/` | the XTM face, mounted in [XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca) as `Distribution.WBSps.ca/` |
+| `rust/` | the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) plugin (crate `wbs-dist`, `/api/dist`), mounted in the Tap as `modules/Distribution.WBSps.ca/` and built in its workspace: it keeps the DAs (`dist.json`) and hands their outputs to the Tap's Discovery to announce (its service: `sources`, `put_owned`, `owned`) |
 
 Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.

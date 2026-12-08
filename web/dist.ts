@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
- * The DISTRIBUTION rack's DAs, run by the Ward-Beck Audio Tap (apps/discovery dist.rs, /api/dist): one stream in,
+ * The DISTRIBUTION rack's DAs, run by the Ward-Beck Audio Tap (this repo's rust/, /api/dist): one stream in,
  * eight outputs that are the same stream announced again under new SDPs (own name, own session).
  *
  * Polled once a second while the tab shows (nothing here meters). A change from here is shown at once and sent;

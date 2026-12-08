@@ -11,7 +11,7 @@
  *             default), green while it is announced; the key beside it: that output on or off.
  *   ANNOUNCE  where the outputs are announced: SAP, RAVENNA, NMOS.
  *
- * The TAP does it (apps/discovery dist.rs → /api/dist). No audio is copied: a receiver that takes an output takes
+ * The TAP does it (this repo's rust/ → /api/dist). No audio is copied: a receiver that takes an output takes
  * the source's own multicast.
  */
 
