@@ -1,4 +1,4 @@
-/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The DISTRIBUTION rack (user, 2026-12-04: "a new module called DISTRIBUTION … it takes in a single n channel wide
  * stream and makes n copies … so 8 outs … with new names … they are really the same stream … but with new SDPs over
