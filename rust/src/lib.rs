@@ -209,7 +209,9 @@ fn wanted(das: &mut BTreeMap<String, Da>, srcs: &[Source]) -> Vec<Value> {
 
 /// Hand Discovery the outputs as they should be now (made, renamed, re-announced, withdrawn there).
 fn sync() {
-    let srcs = sources();
+    // the sources are only looked up for a DA that takes one (the lookup is most of the cost: every transmitter's SDP)
+    let any = state().values().any(|d| !d.from.is_empty());
+    let srcs = if any { sources() } else { Vec::new() };
     let outs = {
         let mut das = state();
         wanted(&mut das, &srcs)
@@ -370,9 +372,15 @@ pub fn save_json(das: &BTreeMap<String, Da>) -> Value {
 /// start-up itself before anything goes on the wire).
 pub fn start() {
     std::thread::spawn(|| {
+        let mut ago = u32::MAX;
         while !wbs_common::is_shutting_down() {
             std::thread::sleep(Duration::from_secs(1));
-            sync();
+            // asleep (wbs_common::demand): what is on the wire is kept; looked over every 30 s, not every second
+            ago = ago.saturating_add(1);
+            if wbs_common::demand::awake() || ago >= 30 {
+                ago = 0;
+                sync();
+            }
         }
     });
 }
