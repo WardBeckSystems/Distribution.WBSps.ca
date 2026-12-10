@@ -35,4 +35,6 @@ The face and the engine go together, one repo:
 | `web/` | the XTM face, mounted in [XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca) as `Distribution.WBSps.ca/` |
 | `rust/` | the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) plugin (crate `wbs-dist`, `/api/dist`), mounted in the Tap as `modules/Distribution.WBSps.ca/` and built in its workspace: it keeps the DAs (`dist.json`) and hands their outputs to the Tap's Discovery to announce (its service: `sources`, `put_owned`, `owned`) |
 
+Test procedure and link check: [TEST.md](TEST.md).
+
 Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.

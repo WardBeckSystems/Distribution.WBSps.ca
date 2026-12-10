@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "distribution", "minModules": 10, "models": ["DA", "DA 10"], "selectors": {".da-row": 80}}
+  ],
+  "rust": {"crates": ["wbs-dist"]},
+  "api": [
+    {"path": "/api/dist", "keys": ["das", "outs", "sources"]}
+  ]
+}
