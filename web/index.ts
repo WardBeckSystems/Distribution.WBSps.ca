@@ -15,6 +15,7 @@
  * the source's own multicast.
  */
 
+import { patchRack } from '../../src/modules/rack-patch';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { dotName } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
@@ -80,7 +81,8 @@ export class DistributionView {
 
   private render(): void {
     if (document.querySelector('.dm-menu, .dm-kbd-back')) return; // a list or the keyboard open over a screen keeps it
-    this.el.innerHTML = `<div class="wbs-bay ir-bay da-bay">${DA_IDS.map(moduleHtml).join('')}</div>`;
+    // only the modules that changed are drawn again (src/modules/rack-patch.ts)
+    patchRack(this.el, `<div class="wbs-bay ir-bay da-bay">${DA_IDS.map(moduleHtml).join('')}</div>`);
   }
 
   private click(e: Event): void {
