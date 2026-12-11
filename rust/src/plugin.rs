@@ -1,7 +1,7 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 //! DISTRIBUTION plugs in /api/dist and starts keeping its DAs' outputs on the wire (through Discovery's service).
 
-use wbs_plugin::reply::loads_obj;
+use wbs_plugin::reply::{loads_obj, refused};
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
 struct Dist;
@@ -11,13 +11,25 @@ impl Plugin for Dist {
         "dist"
     }
     fn start(&self) {
+        // the profile switches transmit: the outputs are withdrawn at once, or announced again as left
+        wbs_common::profile::on_change(|old, new| {
+            if old.transmit != new.transmit {
+                crate::resync();
+            }
+        });
         crate::start();
     }
     fn get(&self, path: &str, _query: &str) -> Option<RouteResult> {
         (path == "/api/dist").then(|| Ok(json_reply(&crate::status())))
     }
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
-        (path == "/api/dist").then(|| loads_obj(body).and_then(|d| crate::control(&d)).map(|v| json_reply(&v)))
+        (path == "/api/dist").then(|| {
+            let d = loads_obj(body)?;
+            if let Some(why) = wbs_common::profile::refuse_transmit().filter(|_| crate::would_start(&d)) {
+                return Ok(refused(&why));
+            }
+            crate::control(&d).map(|v| json_reply(&v))
+        })
     }
 }
 
@@ -53,6 +65,25 @@ pub fn params() -> Vec<wbs_plugin::params::Param> {
 
 #[cfg(test)]
 mod tests {
+    use wbs_common::profile::{self, Profile};
+    use wbs_plugin::{Plugin, Reply};
+
+    #[test]
+    fn listen_refuses_an_output_on_but_not_off() {
+        profile::set_unsaved(Profile::Listen);
+        let st = |r: Option<wbs_plugin::RouteResult>| match r {
+            Some(Ok(Reply::Json(s, _))) => s,
+            Some(Ok(_)) => 200,
+            Some(Err(e)) => panic!("{e}"),
+            None => 404,
+        };
+        assert_eq!(st(super::Dist.post("/api/dist", r#"{"id": "DA", "out": 1, "on": true}"#)), 409);
+        assert_eq!(st(super::Dist.post("/api/dist", r#"{"id": "DA", "out": 1, "on": false}"#)), 200);
+        assert_eq!(crate::status()["das"]["DA"]["outs"][0]["on"], false, "the stop went through");
+        assert!(crate::status()["refused"].as_str().unwrap().contains("listen"));
+        profile::set_unsaved(Profile::Full);
+    }
+
     #[test]
     fn every_parameter_reads_a_value_and_its_body_parses() {
         let st = crate::status();

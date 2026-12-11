@@ -212,11 +212,26 @@ fn sync() {
     // the sources are only looked up for a DA that takes one (the lookup is most of the cost: every transmitter's SDP)
     let any = state().values().any(|d| !d.from.is_empty());
     let srcs = if any { sources() } else { Vec::new() };
-    let outs = {
+    let mut outs = {
         let mut das = state();
         wanted(&mut das, &srcs)
     };
+    // the install profile: a Tap that may not transmit announces no output (kept as left, back when it may again)
+    if wbs_common::profile::refuse_transmit().is_some() {
+        outs.clear();
+    }
     services::discovery().put_owned(OWNER, outs);
+}
+
+/// Would this POST /api/dist body put something on the wire? (An output switched on, or a DA given a source.)
+/// Switching off, renaming and the SAP / RAVENNA / NMOS keys do not.
+pub fn would_start(body: &Map<String, Value>) -> bool {
+    body.get("on").and_then(Value::as_bool) == Some(true) || body.get("from").and_then(Value::as_str).is_some_and(|f| !f.trim().is_empty())
+}
+
+/// Hand Discovery what may be on the wire now (the profile changed).
+pub fn resync() {
+    sync();
 }
 
 fn out_json(on_wire: &Value, id: &str, da: &Da, k: usize) -> Value {
@@ -268,6 +283,8 @@ pub fn status() -> Value {
             json!({"key": s.key, "name": s.name, "protocol": s.protocol, "multicast_ip": f.group, "port": f.port, "channels": f.channels, "sample_rate": f.sample_rate})
         }).collect::<Vec<_>>(),
         "dry_run": dry_run(),
+        // the install profile: why no output may be on the wire now (the XTM shows the yellow dot alarm), or null
+        "refused": wbs_common::profile::refuse_transmit(),
     })
 }
 
@@ -390,6 +407,17 @@ mod tests {
     use super::*;
 
     const SRC: &str = "v=0\r\no=- 1234 7 IN IP4 10.0.0.9\r\ns=32ME STREAM\r\ni=Source: desk\r\nc=IN IP4 239.1.1.1/32\r\nt=0 0\r\nm=audio 5004 RTP/AVP 97\r\ni=media info\r\na=rtpmap:97 L24/48000/8\r\n";
+    #[test]
+    fn starts_are_told_from_stops() {
+        let m = |s: &str| serde_json::from_str::<Map<String, Value>>(s).unwrap();
+        assert!(would_start(&m(r#"{"id": "DA", "out": 1, "on": true}"#)));
+        assert!(would_start(&m(r#"{"id": "DA", "from": "sap:1"}"#)));
+        assert!(!would_start(&m(r#"{"id": "DA", "out": 1, "on": false}"#)));
+        assert!(!would_start(&m(r#"{"id": "DA", "from": ""}"#)));
+        assert!(!would_start(&m(r#"{"id": "DA", "out": 2, "name": "X"}"#)));
+        assert!(!would_start(&m(r#"{"id": "DA", "sap": true}"#)));
+    }
+
     #[test]
     fn ids() {
         assert!(valid_id("DA") && valid_id("DA.10") && valid_id("DA.99"));
