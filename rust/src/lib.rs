@@ -288,6 +288,39 @@ pub fn status() -> Value {
     })
 }
 
+/// The DAs as devices of the plugin (GET /api/plugins): the rack's ten, then any other kept. Read from the kept
+/// state only (no source lookup, no Discovery call): what each takes, and its eight outputs.
+pub fn devices() -> Vec<wbs_plugin::Device> {
+    let st = state();
+    let fresh = Da::default();
+    let mut ids: Vec<String> = RACK.iter().map(|s| s.to_string()).collect();
+    ids.extend(st.keys().filter(|k| !RACK.contains(&k.as_str())).cloned());
+    ids.into_iter()
+        .map(|id| {
+            let da = st.get(&id).unwrap_or(&fresh);
+            let outs: Vec<Value> = (0..OUTS)
+                .map(|k| {
+                    let name = if da.names[k].is_empty() { default_name(&da.from_name, k) } else { da.names[k].clone() };
+                    json!({"out": k + 1, "id": wrap_id(&id, k), "name": name, "on": da.on[k]})
+                })
+                .collect();
+            wbs_plugin::Device {
+                label: id.clone(),
+                kind: "distribution-amp".into(),
+                on: !da.from.is_empty() && da.error.is_none(),
+                reads: if da.from.is_empty() { Vec::new() } else { vec![da.from.clone()] },
+                endpoints: vec![format!("/api/dist#{id}")],
+                extra: json!({
+                    "from_name": da.from_name, "sap": da.sap, "ravenna": da.ravenna, "nmos": da.nmos,
+                    "error": da.error, "outs": outs,
+                }),
+                id,
+                ..Default::default()
+            }
+        })
+        .collect()
+}
+
 /// POST /api/dist
 pub fn control(body: &Map<String, Value>) -> Result<Value, String> {
     let id = body.get("id").and_then(Value::as_str).ok_or("id is missing")?.to_string();

@@ -7,8 +7,12 @@ use wbs_plugin::{json_reply, Plugin, RouteResult};
 struct Dist;
 
 impl Plugin for Dist {
+    wbs_plugin::endpoints!();
     fn name(&self) -> &'static str {
         "dist"
+    }
+    fn devices(&self) -> Vec<wbs_plugin::Device> {
+        crate::devices()
     }
     fn start(&self) {
         // the profile switches transmit: the outputs are withdrawn at once, or announced again as left
@@ -67,6 +71,17 @@ pub fn params() -> Vec<wbs_plugin::params::Param> {
 mod tests {
     use wbs_common::profile::{self, Profile};
     use wbs_plugin::{Plugin, Reply};
+
+    #[test]
+    fn devices_list_the_rack() {
+        let d = super::Dist.devices();
+        let ids: Vec<&str> = d.iter().take(crate::RACK.len()).map(|d| d.id.as_str()).collect();
+        assert_eq!(ids, crate::RACK);
+        assert_eq!(d[1].kind, "distribution-amp");
+        let outs = d[1].extra["outs"].as_array().unwrap();
+        assert_eq!(outs.len(), crate::OUTS);
+        assert_eq!(outs[2]["id"], "DA.2/3");
+    }
 
     #[test]
     fn listen_refuses_an_output_on_but_not_off() {
