@@ -208,7 +208,7 @@ pub fn resync() {
 ///
 /// Why: a source can change or go away at any time.
 pub fn start() {
-    std::thread::spawn(|| {
+    wbs_plugin::spawn_named("da-outputs", || {
         let mut ago = u32::MAX;
         while !wbs_common::is_shutting_down() {
             std::thread::sleep(Duration::from_secs(1));
