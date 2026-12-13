@@ -23,9 +23,10 @@ impl Plugin for Dist {
     }
     /// Starts the sync, and follows the install profile.
     fn start(&self) {
-        // The profile switches transmit: the outputs are withdrawn at once, or announced again as they were.
+        // The profile switches transmit, or the user switches TEST MODE: the outputs are withdrawn at once, or
+        // announced again as they were.
         wbs_common::profile::on_change(|old, new| {
-            if old.transmit != new.transmit {
+            if old.test_signal() != new.test_signal() {
                 crate::resync();
             }
         });
@@ -35,11 +36,12 @@ impl Plugin for Dist {
     fn get(&self, path: &str, _query: &str) -> Option<RouteResult> {
         (path == "/api/dist").then(|| Ok(json_reply(&crate::status())))
     }
-    /// Answers POST /api/dist. A Tap that must not transmit refuses a body that starts an output.
+    /// Answers POST /api/dist. A Tap that must not transmit, or with TEST MODE off, refuses a body that starts an
+    /// output.
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
         (path == "/api/dist").then(|| {
             let d = loads_obj(body)?;
-            if let Some(why) = wbs_common::profile::refuse_transmit().filter(|_| crate::would_start(&d)) {
+            if let Some(why) = wbs_common::profile::refuse_test_signal().filter(|_| crate::would_start(&d)) {
                 return Ok(refused(&why));
             }
             crate::control(&d).map(|v| json_reply(&v))
@@ -97,6 +99,7 @@ mod tests {
 
     #[test]
     fn listen_refuses_an_output_on_but_not_off() {
+        let _g = profile::serial();
         profile::set_unsaved(Profile::Listen);
         let st = |r: Option<wbs_plugin::RouteResult>| match r {
             Some(Ok(Reply::Json(s, _))) => s,
@@ -109,6 +112,23 @@ mod tests {
         assert_eq!(crate::status()["das"]["DA"]["outs"][0]["on"], false, "the stop went through");
         assert!(crate::status()["refused"].as_str().unwrap().contains("listen"));
         profile::set_unsaved(Profile::Full);
+    }
+
+    /// Checks that TEST MODE off refuses an output on in a full profile, with the reason of the yellow dot alarm.
+    /// Why: Tap #10, the DA outputs are test transmitters.
+    #[test]
+    fn test_mode_off_refuses_an_output_on() {
+        let _g = profile::serial();
+        profile::set_unsaved(Profile::Full);
+        profile::set_test_mode_unsaved(false);
+        match super::Dist.post("/api/dist", r#"{"id": "DA", "out": 1, "on": true}"#) {
+            Some(Ok(Reply::Json(409, b))) => assert!(String::from_utf8_lossy(&b).contains(profile::TEST_MODE_OFF)),
+            _ => panic!("409 expected"),
+        }
+        assert_eq!(crate::status()["refused"], profile::TEST_MODE_OFF);
+        profile::set_test_mode_unsaved(true);
+        assert!(crate::status()["refused"].is_null());
+        profile::set_test_mode_unsaved(false);
     }
 
     #[test]

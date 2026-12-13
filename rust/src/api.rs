@@ -74,7 +74,7 @@ pub fn status() -> Value {
         }).collect::<Vec<_>>(),
         "dry_run": dry_run(),
         // The install profile: why no output can be on the wire now (the XTM shows the yellow dot alarm), or null.
-        "refused": wbs_common::profile::refuse_transmit(),
+        "refused": wbs_common::profile::refuse_test_signal(),
     })
 }
 

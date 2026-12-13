@@ -190,15 +190,16 @@ pub(crate) fn sync() {
         let mut das = state();
         wanted(&mut das, &srcs)
     };
-    // The install profile: a Tap that must not transmit announces no output (the settings stay, and come back when it
-    // can transmit again).
-    if wbs_common::profile::refuse_transmit().is_some() {
+    // The install profile and TEST MODE (Tap #10): a Tap that must not transmit, or with TEST MODE off, announces no
+    // output (the settings stay, and come back as they were left).
+    if wbs_common::profile::refuse_test_signal().is_some() {
         outs.clear();
     }
     services::discovery().put_owned(OWNER, outs);
 }
 
-/// Gives Discovery the outputs that can be on the wire now. Why: plugin.rs calls it when the profile changes.
+/// Gives Discovery the outputs that can be on the wire now. Why: plugin.rs calls it when the profile or TEST MODE
+/// changes.
 pub fn resync() {
     sync();
 }
