@@ -42,7 +42,9 @@ POST /api/dist {id, from?: <source key> | "", sap?, ravenna?, nmos?}
 ```
 
 The ids are DA, DA.2 … DA.99 (the rack: DA … DA.10). The Tap keeps them in `dist.json` next to its log. A Tap
-whose install profile must not transmit refuses a body that starts an output, and `refused` tells why. The registry
+whose install profile must not transmit, or with TEST MODE off, refuses a body that starts an output (409
+`{"refused"}`), and `refused` tells why. The INPUT screen or the key that sent it shows the yellow dot alarm
+**TEST MODE** until `refused` is null again. The registry
 parameters (IS-07, IS-12, the API card, LOGIC) are `dist/<n>/input`, `sap`, `ravenna`, `nmos`, and
 `dist/<n>/out/<k>/on`, `name`.
 

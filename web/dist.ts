@@ -12,6 +12,7 @@
 
 import { ShownTimer } from '../../src/modules/visible-loop';
 import { tapBase } from '../../src/core/tap-base';
+import { refusedOf } from '../../src/views/xtm/lib/refused-key';
 
 /** The address of the TAP. */
 const DAEMON = tapBase();
@@ -47,6 +48,8 @@ class Dist {
   das: Record<string, Da> = {};
   sources: DaSource[] = [];
   online = false;
+  /** The Tap's `refused` from the last poll (TEST MODE off: no output goes on the wire), else null. Why: the face clears the key alarms when it is null. */
+  refused: string | null = null;
   private listeners = new Set<() => void>();
   private shape = '';
   /** Polls while a view that watches shows (lazy: no polls while none shows). */
@@ -69,6 +72,7 @@ class Dist {
       const d = await (await fetch(`${DAEMON}/api/dist`, { cache: 'no-store' })).json();
       this.das = d.das ?? {};
       this.sources = d.sources ?? [];
+      this.refused = d.refused ?? null;
       this.online = true;
     } catch {
       if (this.online) { this.online = false; this.das = {}; this.sources = []; this.shape = ''; this.emit(); }
@@ -76,15 +80,22 @@ class Dist {
     } finally {
       this.busy = false;
     }
-    const shape = JSON.stringify([this.das, this.sources.map((s) => [s.key, s.name, s.channels])]);
+    const shape = JSON.stringify([this.das, this.sources.map((s) => [s.key, s.name, s.channels]), this.refused]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
   /** Gives DA `id`, or a fresh one. */
   of(id: string): Da { return this.das[id] ?? fresh(id); }
 
-  /** Sends a change and shows it at once. Gives null, or the reason when it cannot send. Why: each pick, key and name of the face goes through here. */
-  set(id: string, change: Partial<Record<'from' | 'sap' | 'ravenna' | 'nmos' | 'out' | 'name' | 'on', unknown>>): string | null {
+  /**
+   * Sends a change and shows it at once. Gives null, or the reason when it cannot send.
+   *
+   * - `onRefused`: called with the reason when the Tap refuses the change with 409 (TEST MODE off). The next poll
+   *   then gives back the state of the Tap.
+   *
+   * Why: each pick, key and name of the face goes through here.
+   */
+  set(id: string, change: Partial<Record<'from' | 'sap' | 'ravenna' | 'nmos' | 'out' | 'name' | 'on', unknown>>, onRefused?: (why: string) => void): string | null {
     if (!this.online) return 'no TAP';
     const d = (this.das[id] ??= fresh(id));
     if ('out' in change) {
@@ -98,7 +109,11 @@ class Dist {
     this.shape = '';
     this.emit();
     void fetch(`${DAEMON}/api/dist`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...change }) })
-      .then(async (r) => { if (r.ok) this.das[id] = await r.json(); })
+      .then(async (r) => {
+        if (r.ok) { this.das[id] = await r.json(); return; }
+        const why = refusedOf(r.status, await r.json().catch(() => null));
+        if (why) { this.refused = why; onRefused?.(why); }
+      })
       .catch(() => {})
       .finally(() => { this.shape = ''; void this.poll(); });
     return null;

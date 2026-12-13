@@ -25,6 +25,7 @@ import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { dotName } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
+import { keyRefused, paintRefused } from '../../src/views/xtm/lib/refused-key';
 import { dist, OUTS, type Da } from './dist';
 
 /** The ids of the rack: DA, DA.2 … DA.10. */
@@ -98,6 +99,8 @@ export class DistributionView {
     if (document.querySelector('.dm-menu, .dm-kbd-back')) return; // A list or the keyboard open on a screen stops the draw.
     // Only the modules that changed are drawn again (src/modules/rack-patch.ts).
     patchRack(this.el, `<div class="wbs-bay ir-bay da-bay">${DA_IDS.map(moduleHtml).join('')}</div>`);
+    // TEST MODE (Tap #10): the refused keys keep their yellow alarm until the Tap refuses nothing.
+    paintRefused(this.el, dist.online ? dist.refused : undefined);
   }
 
   /** Handles a click (or ENTER / space) on a screen or key: the source list, the keyboard, an output switch or an ANNOUNCE key. */
@@ -113,7 +116,7 @@ export class DistributionView {
         value: s.key, label: `${s.name}${s.channels ? ` (${s.channels})` : ''}`, group: PROTO[s.protocol] ?? s.protocol.toUpperCase(),
         title: [s.multicast_ip && `${s.multicast_ip}:${s.port}`, s.sample_rate && `${s.sample_rate / 1000} kHz`].filter(Boolean).join(' · '),
       }))];
-      openDotMenu(src, choices, dist.of(id).from, (v) => dist.set(id, { from: v }), undefined, `${model(id)} input`);
+      openDotMenu(src, choices, dist.of(id).from, (v) => dist.set(id, { from: v }, this.refusedAt(`[data-da-src="${id}"]`)), undefined, `${model(id)} input`);
       return;
     }
     const nm = t.closest<HTMLElement>('[data-da-name]');
@@ -132,14 +135,19 @@ export class DistributionView {
     const on = t.closest<HTMLElement>('button[data-da-on]');
     if (on) {
       const id = on.dataset.daOn!, out = +on.dataset.daOut!;
-      dist.set(id, { out, on: !dist.of(id).outs[out - 1]?.on });
+      dist.set(id, { out, on: !dist.of(id).outs[out - 1]?.on }, this.refusedAt(`button[data-da-on="${id}"][data-da-out="${out}"]`));
       return;
     }
     const key = t.closest<HTMLElement>('button[data-da-key]');
     if (key) {
       const id = key.dataset.daKey!, k = key.dataset.daK as 'sap' | 'ravenna' | 'nmos';
-      dist.set(id, { [k]: !dist.of(id)[k] });
+      dist.set(id, { [k]: !dist.of(id)[k] }, this.refusedAt(`button[data-da-key="${id}"][data-da-k="${k}"]`));
     }
+  }
+
+  /** Gives the callback that puts the yellow dot alarm on key `sel` when the Tap refuses its change. Why: TEST MODE off (Tap #10). */
+  private refusedAt(sel: string): (why: string) => void {
+    return (why) => keyRefused(this.el, sel, why);
   }
 
   /** Gives the Audio Tap call of a DA control, for the card that a resting pointer opens (src/app/api-hover.ts). */
