@@ -1,21 +1,29 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! DISTRIBUTION plugs in /api/dist and starts keeping its DAs' outputs on the wire (through Discovery's service).
+//! Plugs DISTRIBUTION into the Tap: /api/dist, the devices and the parameters. At the start, it keeps the outputs of
+//! the DAs on the wire (through the service of Discovery).
+//!
+//! Why a separate file: the plugin contract of the Tap (`wbs_plugin`) is one job. Used by: lib.rs (`plug`).
 
 use wbs_plugin::reply::{loads_obj, refused};
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
+/// The DISTRIBUTION plugin. Why: the Tap host routes /api/dist to it.
 struct Dist;
 
+/// The routes, devices and start of DISTRIBUTION. Why: the Tap host calls these.
 impl Plugin for Dist {
     wbs_plugin::endpoints!();
+    /// The plugin name: "dist".
     fn name(&self) -> &'static str {
         "dist"
     }
+    /// The DAs. Why: GET /api/plugins lists them.
     fn devices(&self) -> Vec<wbs_plugin::Device> {
         crate::devices()
     }
+    /// Starts the sync, and follows the install profile.
     fn start(&self) {
-        // the profile switches transmit: the outputs are withdrawn at once, or announced again as left
+        // The profile switches transmit: the outputs are withdrawn at once, or announced again as they were.
         wbs_common::profile::on_change(|old, new| {
             if old.transmit != new.transmit {
                 crate::resync();
@@ -23,9 +31,11 @@ impl Plugin for Dist {
         });
         crate::start();
     }
+    /// Answers GET /api/dist.
     fn get(&self, path: &str, _query: &str) -> Option<RouteResult> {
         (path == "/api/dist").then(|| Ok(json_reply(&crate::status())))
     }
+    /// Answers POST /api/dist. A Tap that must not transmit refuses a body that starts an output.
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
         (path == "/api/dist").then(|| {
             let d = loads_obj(body)?;
@@ -37,14 +47,16 @@ impl Plugin for Dist {
     }
 }
 
-/// Plug DISTRIBUTION into the host.
+/// Plugs DISTRIBUTION into the host. Why: the Tap calls each plugin at the start.
 pub fn plug() {
     wbs_plugin::register(&Dist);
     wbs_plugin::params::declare(params());
 }
 
-/// The DISTRIBUTION rack's parameters, for the registry (wbs_plugin::params: IS-07, IS-12, the API card, LOGIC): each
-/// DA of the rack (dist/<n>/…: its source, its SAP / RAVENNA / NMOS keys) and its eight outputs (dist/<n>/out/<k>/…).
+/// Gives the parameters of the DISTRIBUTION rack for the registry (wbs_plugin::params): each DA of the rack
+/// (dist/<n>/…: its source, its SAP / RAVENNA / NMOS keys) and its eight outputs (dist/<n>/out/<k>/…).
+///
+/// Why: IS-07, IS-12, the API card and LOGIC read and set the DAs through these parameters.
 pub fn params() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
     const M: &str = "dist";

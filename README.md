@@ -1,40 +1,72 @@
-# Distribution.WBSps.ca
+# Distribution.WBSps.ca: the DISTRIBUTION rack
 
-The DISTRIBUTION rack of the Ward-Beck XTM (the footer's OUTPUTS drop-up): ten DAs (distribution amplifiers for
-streams), DA and DA 2 … DA 10, one rack.
+The DISTRIBUTION rack of the Ward-Beck XTM: ten DAs (distribution amplifiers for streams), DA and DA 2 … DA 10, one
+rack.
 
-A DA takes one stream, any width (1 … 64 channels): a SAP or RAVENNA stream heard on the network, or one of the
-Tap's own transmitters. It makes eight outputs of it. No audio is copied: each output is the **same stream announced
-again under a new SDP**, with the same `c=` multicast group and `m=` port, and with
+- The XTM shows it under **OUTPUTS → DISTRIBUTION**.
+- The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) does the announcing (crate
+  `wbs-dist`, `/api/dist`, through the Discovery of the Tap).
+- The user asked for it (user, 2026-12-04: "takes in a single n channel wide stream and makes n copies … so 8 outs …
+  with new names … they are really the same stream … but with new SDPs over top of them").
 
-| | |
+A DA takes one stream of any width (1 … 64 channels): a SAP or RAVENNA stream on the network, or one of the
+transmitters of the Tap. It makes eight outputs of it. No audio is copied: each output is the **same stream,
+announced again under a new SDP**, with the same `c=` multicast group and `m=` port, and with:
+
+| Field | Value |
 |---|---|
-| `s=` | the output's own name (default `<source> <n>`; named on the module) |
-| `o=` | its own session id, so a receiver sees eight sessions, not one |
-| `i=` | the source's `i=`, then `Distributed by DA.2 OUT 3 from <source>` |
+| `s=` | The name of the output (default `<source> <n>`; the user can name it on the module) |
+| `o=` | Its own session id, so a receiver sees eight sessions, not one |
+| `i=` | The `i=` of the source, then `Distributed by DA.2 OUT 3 from <source>` |
 
-The outputs are announced on SAP, RAVENNA and / or NMOS. When the source's SDP changes, its outputs are announced
-again; when the source is gone, they are withdrawn.
+The outputs are announced on SAP, RAVENNA and / or NMOS. When the SDP of the source changes, its outputs are
+announced again. When the source is gone, they are withdrawn.
 
-| On the DA | |
+## Controls
+
+| Control | What it does |
 |---|---|
-| INPUT | the stream it distributes, on a dot-matrix screen: green while that stream is heard (its multicast group and port under it), red otherwise; a click lists the streams, grouped SAP / RAVENNA / THIS TAP |
-| OUTPUTS 1 … 8 | a screen with the output's name (a click opens the dot keyboard to name it; ENTER with nothing brings the default back), green while it is announced, red while not; the key beside it switches that output on or off |
-| ANNOUNCE | SAP · RAV · NMOS: where the outputs are announced (SAP; RAVENNA by Bonjour + RTSP; the Tap's NMOS node as IS-04 senders) |
+| INPUT | The stream that the DA distributes, on a dot-matrix screen. Green while the stream is heard (its multicast group and port show below it), else red. A click lists the streams, in the groups SAP / RAVENNA / THIS TAP. |
+| OUTPUTS 1 … 8 | A screen with the name of the output. A click opens the dot keyboard to name it; ENTER with no text gives the default name again. Green while the output is announced, else red. The key next to it switches that output on or off. |
+| ANNOUNCE | SAP · RAV · NMOS: where the outputs are announced (SAP; RAVENNA by Bonjour + RTSP; the NMOS node of the Tap as IS-04 senders). |
 
-The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) does the announcing
-(this repo's `rust/`, crate `wbs-dist`, `/api/dist`, through the Tap's Discovery). `web/index.ts` draws and drives the rack, `web/dist.ts` polls the TAP (once a second, only while the rack is on
-screen), and `web/distribution.css` styles the screens and keys. Rest the pointer on any control for its API call.
+Rest the pointer on a control to see its API call. Without the Tap, the modules are dim. The rack polls once a
+second, and only while it shows.
 
-## Layout
+## API
 
-The face and the engine go together, one repo:
+```
+GET  /api/dist                 {das: {DA: {…, outs: [8]}}, sources: [...], outs: 8, dry_run, refused}
+POST /api/dist {id, from?: <source key> | "", sap?, ravenna?, nmos?}
+               {id, out: 1…8, name?: text ("" = the default), on?: bool}
+```
 
-| | |
+The ids are DA, DA.2 … DA.99 (the rack: DA … DA.10). The Tap keeps them in `dist.json` next to its log. A Tap
+whose install profile must not transmit refuses a body that starts an output, and `refused` tells why. The registry
+parameters (IS-07, IS-12, the API card, LOGIC) are `dist/<n>/input`, `sap`, `ravenna`, `nmos`, and
+`dist/<n>/out/<k>/on`, `name`.
+
+## Files
+
+| File | Job |
 |---|---|
-| `web/` | the XTM face, mounted in [XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca) as `Distribution.WBSps.ca/` |
-| `rust/` | the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) plugin (crate `wbs-dist`, `/api/dist`), mounted in the Tap as `modules/Distribution.WBSps.ca/` and built in its workspace: it keeps the DAs (`dist.json`) and hands their outputs to the Tap's Discovery to announce (its service: `sources`, `put_owned`, `owned`) |
+| `web/index.ts` | The rack (`DistributionView`): draws the ten DAs, handles the picks, keys and names, gives the API hover cards |
+| `web/dist.ts` | The client of `/api/dist` (one poll a second while the rack shows) |
+| `web/distribution.css` | The look of the screens and keys |
+| `rust/src/lib.rs` | The crate root: the DAs, the ids, the sources, the sync to Discovery, `start` |
+| `rust/src/copy.rs` | The SDP of each output: session id, name, `i=`, signal path |
+| `rust/src/api.rs` | GET and POST /api/dist, the devices list, `would_start` |
+| `rust/src/store.rs` | `dist.json`: load (and the move from `discovery.json`) and save |
+| `rust/src/plugin.rs` | Plugs the rack into the Tap: routes, devices, the install profile, parameters |
+| `rust/build.rs` | Writes the endpoint catalogue of the plugin |
+| `test/module-test.json` | The view, the models, the crate and the API keys that `tools/module-test.mjs` checks |
+
+The repo has two clones: the XTM mounts it as `Distribution.WBSps.ca/` (for `web/`), and the Audio Tap mounts it as
+`modules/Distribution.WBSps.ca/` and builds `rust/` in its workspace (the `plugin/` contract of the Tap). The DAs
+give their outputs to the Discovery of the Tap to announce (its service: `sources`, `put_owned`, `owned`).
 
 Test procedure and link check: [TEST.md](TEST.md).
+
+## Licence
 
 Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).

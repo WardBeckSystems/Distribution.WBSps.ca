@@ -1,18 +1,23 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The DISTRIBUTION rack (user, 2026-12-04: "a new module called DISTRIBUTION … it takes in a single n channel wide
- * stream and makes n copies … so 8 outs … with new names … they are really the same stream … but with new SDPs over
- * top of them"): ten DAs, one rack. Each DA:
+ * The DISTRIBUTION rack: ten DAs, one rack. Each DA has:
  *
- *   INPUT     the stream it distributes, any width: a SAP or RAVENNA stream heard on the network, or one of this
- *             TAP's own transmitters. Its screen is green while that stream is heard; a click lists the streams.
- *   OUTPUTS   eight: the same stream announced again, each under its own SDP (its own name, its own session).
- *             A screen per output with its name (a click: the keyboard, to name it; ENTER with nothing: the
- *             default), green while it is announced; the key beside it: that output on or off.
- *   ANNOUNCE  where the outputs are announced: SAP, RAVENNA, NMOS.
+ *   INPUT     The stream that it distributes, any width: a SAP or RAVENNA stream on the network, or one of the
+ *             transmitters of this TAP. Its screen is green while the stream is heard. A click lists the streams.
+ *   OUTPUTS   Eight: the same stream announced again, each under its own SDP (its own name, its own session).
+ *             Each output has a screen with its name (a click opens the keyboard to name it; ENTER with no text
+ *             gives the default). The screen is green while the output is announced. The key next to it switches
+ *             that output on or off.
+ *   ANNOUNCE  Where the outputs are announced: SAP, RAVENNA, NMOS.
  *
- * The TAP does it (this repo's rust/ → /api/dist). No audio is copied: a receiver that takes an output takes
- * the source's own multicast.
+ * The TAP does the work (rust/ of this repo → /api/dist). No audio is copied: a receiver that takes an output takes
+ * the multicast of the source.
+ *
+ * Why: the user asked for it (user, 2026-12-04: "a new module called DISTRIBUTION … it takes in a single n channel
+ * wide stream and makes n copies … so 8 outs … with new names … they are really the same stream … but with new SDPs
+ * over top of them").
+ *
+ * Used by: src/app.ts (DistributionView).
  */
 
 import { patchRack } from '../../src/modules/rack-patch';
@@ -22,21 +27,28 @@ import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../.
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { dist, OUTS, type Da } from './dist';
 
-/** The rack: DA, DA.2 … DA.10. */
+/** The ids of the rack: DA, DA.2 … DA.10. */
 export const DA_IDS = Array.from({ length: 10 }, (_, i) => (i ? `DA.${i + 1}` : 'DA'));
 
+/** Escapes text for HTML. */
 const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Gives the model text of an id: "DA.2" → "DA 2". */
 const model = (id: string) => id.replace('.', ' ');
+/** The shown names of the protocols of a source. */
 const PROTO: Record<string, string> = { sap: 'SAP', ravenna: 'RAVENNA', mine: 'THIS TAP' };
+/** The three ANNOUNCE keys: the field, the label, and the title. */
 const KEYS: [keyof Pick<Da, 'sap' | 'ravenna' | 'nmos'>, string, string][] = [
   ['sap', 'SAP', 'Announce the outputs on SAP (239.255.255.255:9875)'],
   ['ravenna', 'RAV', 'Announce the outputs on RAVENNA (Bonjour + RTSP)'],
   ['nmos', 'NMOS', 'Put the outputs on the TAP\'s NMOS node (IS-04 senders)'],
 ];
+/** Gives the facts of the input as text: channels, rate, encoding, group and port. */
 const facts = (d: Da) => [d.channels ? `${d.channels} ch` : '', d.sample_rate ? `${d.sample_rate / 1000} kHz` : '', d.encoding ?? '', d.multicast_ip ? `${d.multicast_ip}:${d.port}` : ''].filter(Boolean).join(' · ');
+/** Tells if an output is announced on one or more protocols. */
 const live = (o: Da['outs'][number]) => o.on_sap || o.on_ravenna || o.on_nmos;
 
+/** Draws the module of DA `id`: the input, the eight outputs and the ANNOUNCE keys. */
 function moduleHtml(id: string): string {
   const d = dist.of(id);
   const idle = dist.online ? '' : ' ir-idle';
@@ -44,7 +56,7 @@ function moduleHtml(id: string): string {
   const inTitle = !dist.online ? 'needs the Ward-Beck Audio Tap: it announces the outputs'
     : d.error ?? (d.from ? `${d.from_name} (${PROTO[d.protocol ?? ''] ?? d.protocol}) · ${facts(d)}` : 'Pick the stream to distribute');
   const legend = d.heard && d.channels ? `INPUT · ${d.channels} CH${d.sample_rate ? ` · ${d.sample_rate / 1000} kHz` : ''}` : 'INPUT';
-  // the one stream every output is: its multicast group and port (the outputs carry no audio of their own)
+  // The one stream that each output is: its multicast group and port (the outputs carry no audio of their own).
   const where = d.heard && d.multicast_ip ? `<span class="da-where" title="${esc(`Every output is this stream: ${d.multicast_ip}:${d.port}`)}">${dotName(d.multicast_ip, 11, '', 'green')}${dotName(`PORT ${d.port}`, 11, '', 'green')}</span>` : '';
   const outs = d.outs.slice(0, OUTS).map((o) => {
     const why = o.double ?? o.error ?? (live(o) ? `announced on ${[o.on_sap && 'SAP', o.on_ravenna && 'RAVENNA', o.on_nmos && 'NMOS'].filter(Boolean).join(', ')}` : o.on ? (d.from ? 'not announced yet' : 'no input') : 'off');
@@ -66,12 +78,14 @@ function moduleHtml(id: string): string {
   </section>`;
 }
 
+/** The DISTRIBUTION view: draws the ten DAs and handles the picks, keys and names. Why: src/app.ts builds each view through one class with `build()`. */
 export class DistributionView {
   constructor(private el: HTMLElement) {}
 
+  /** Draws the rack and adds the listeners and the API hover cards. */
   build(): this {
     dist.onChange(() => this.render());
-    dist.watch(this.el); // lazy: polled only while on screen
+    dist.watch(this.el); // Lazy: polls only while on the screen.
     this.render();
     this.el.addEventListener('click', (e) => this.click(e));
     this.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches('[data-da-src], [data-da-name]')) this.click(e); });
@@ -79,12 +93,14 @@ export class DistributionView {
     return this;
   }
 
+  /** Draws the rack again, but not while a list or the keyboard is open. */
   private render(): void {
-    if (document.querySelector('.dm-menu, .dm-kbd-back')) return; // a list or the keyboard open over a screen keeps it
-    // only the modules that changed are drawn again (src/modules/rack-patch.ts)
+    if (document.querySelector('.dm-menu, .dm-kbd-back')) return; // A list or the keyboard open on a screen stops the draw.
+    // Only the modules that changed are drawn again (src/modules/rack-patch.ts).
     patchRack(this.el, `<div class="wbs-bay ir-bay da-bay">${DA_IDS.map(moduleHtml).join('')}</div>`);
   }
 
+  /** Handles a click (or ENTER / space) on a screen or key: the source list, the keyboard, an output switch or an ANNOUNCE key. */
   private click(e: Event): void {
     const t = e.target as HTMLElement;
     const src = t.closest<HTMLElement>('[data-da-src]');
@@ -126,7 +142,7 @@ export class DistributionView {
     }
   }
 
-  /** What a DA control is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
+  /** Gives the Audio Tap call of a DA control, for the card that a resting pointer opens (src/app/api-hover.ts). */
   private apiOf(el: Element): ApiTarget | null {
     if (!this.el.contains(el)) return null;
     const h = el as HTMLElement;
