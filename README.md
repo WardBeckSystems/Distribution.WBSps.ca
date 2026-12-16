@@ -1,7 +1,7 @@
-# Distribution.WBSps.ca: the DISTRIBUTION rack
+# Distribution.WBSps.ca: the DISTRIBUTION bucket
 
-The DISTRIBUTION rack of the Ward-Beck XTM: ten DAs (distribution amplifiers for streams), DA and DA 2 … DA 10, one
-rack.
+The DISTRIBUTION bucket of the Ward-Beck XTM: ten DAs (distribution amplifiers for streams), DA and DA 2 … DA 10, one
+bucket.
 
 - The XTM shows it under **OUTPUTS → DISTRIBUTION**.
 - The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) does the announcing (crate
@@ -30,7 +30,7 @@ announced again. When the source is gone, they are withdrawn.
 | OUTPUTS 1 … 8 | A screen with the name of the output. A click opens the dot keyboard to name it; ENTER with no text gives the default name again. Green while the output is announced, else red. The key next to it switches that output on or off. |
 | ANNOUNCE | SAP · RAV · NMOS: where the outputs are announced (SAP; RAVENNA by Bonjour + RTSP; the NMOS node of the Tap as IS-04 senders). |
 
-Rest the pointer on a control to see its API call. Without the Tap, the modules are dim. The rack polls once a
+Rest the pointer on a control to see its API call. Without the Tap, the modules are dim. The bucket polls once a
 second, and only while it shows.
 
 ## API
@@ -41,7 +41,7 @@ POST /api/dist {id, from?: <source key> | "", sap?, ravenna?, nmos?}
                {id, out: 1…8, name?: text ("" = the default), on?: bool}
 ```
 
-The ids are DA, DA.2 … DA.99 (the rack: DA … DA.10). The Tap keeps them in `dist.json` next to its log. A Tap
+The ids are DA, DA.2 … DA.99 (the bucket: DA … DA.10). The Tap keeps them in `dist.json` next to its log. A Tap
 whose install profile must not transmit, or with TEST MODE off, refuses a body that starts an output (409
 `{"refused"}`), and `refused` tells why. The INPUT screen or the key that sent it shows the yellow dot alarm
 **TEST MODE** until `refused` is null again. The registry
