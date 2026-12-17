@@ -6,8 +6,9 @@
  *             transmitters of this TAP. Its screen is green while the stream is heard. A click lists the streams.
  *   OUTPUTS   Eight: the same stream announced again, each under its own SDP (its own name, its own session).
  *             Each output has a screen with its name (a click opens the keyboard to name it; ENTER with no text
- *             gives the default). The screen is green while the output is announced. The key next to it switches
- *             that output on or off.
+ *             gives the default). While the output is announced, the lamp at its left is lit and the screen is
+ *             green and bright; else the lamp is dark and the screen red and dim (some looks draw red and
+ *             green in one colour). The key next to it switches that output on or off.
  *   ANNOUNCE  Where the outputs are announced: SAP, RAVENNA, NMOS.
  *
  * The TAP does the work (rust/ of this repo → /api/dist). No audio is copied: a receiver that takes an output takes
@@ -61,7 +62,8 @@ function moduleHtml(id: string): string {
   const where = d.heard && d.multicast_ip ? `<span class="da-where" title="${esc(`Every output is this stream: ${d.multicast_ip}:${d.port}`)}">${dotName(d.multicast_ip, 11, '', 'green')}${dotName(`PORT ${d.port}`, 11, '', 'green')}</span>` : '';
   const outs = d.outs.slice(0, OUTS).map((o) => {
     const why = o.double ?? o.error ?? (live(o) ? `announced on ${[o.on_sap && 'SAP', o.on_ravenna && 'RAVENNA', o.on_nmos && 'NMOS'].filter(Boolean).join(', ')}` : o.on ? (d.from ? 'not announced yet' : 'no input') : 'off');
-    return `<div class="da-row">
+    return `<div class="da-row${live(o) ? ' da-live' : ''}">
+      <i class="da-lamp${live(o) ? ' lit' : ''}" aria-hidden="true"></i>
       <span class="da-name" data-da-name="${id}" data-da-out="${o.out}" role="button" tabindex="0" title="${esc(`OUT ${o.out}: ${o.name} (${why}). Click to name it`)}">${dotName(o.name, 8, '', live(o) ? 'green' : 'red')}</span>
       <button type="button" class="wbs-key${o.on ? ' active' : ''}" data-da-on="${id}" data-da-out="${o.out}" aria-pressed="${o.on}" title="${esc(`OUT ${o.out} ${o.on ? 'on' : 'off'}`)}">${o.out}</button>
     </div>`;

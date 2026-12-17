@@ -17,7 +17,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 |---|---|
 | Links | Each link in the Markdown and HTML of this repo goes to a file that git tracks, and each `#anchor` goes to a heading. |
 | `cargo test -p wbs-dist` (in the checkout of the Audio Tap) | The ids, their labels (M605N.2) and the default names. The SDP of an output (same stream, own name and session, `i=`, signal path). The outputs wanted and the error of a lost source. Save and load. Which bodies start an output. The devices list (the ten DAs). The install profile refuses an output on, but not off. Each registry parameter reads a value, and each set body parses. |
-| The XTM, headless, on OUTPUTS → DISTRIBUTION | Min. 10 modules. M605N and M605N 10 show. 80 `.da-row` items. No part is outside its module. No script error. |
+| The XTM, headless, on OUTPUTS → DISTRIBUTION | Min. 10 modules. M605N and M605N 10 show. 80 `.da-row` items. With a made-up answer of the Tap: the lamp of an announced output is lit, the lamp of the next is dark. No part is outside its module. No script error. |
 | `GET /api/dist` (only when the Tap answers on :8467) | Status 200, JSON with the keys `das`, `outs` and `sources` |
 
 Exit 0: each check passed or was skipped. On a failure, the reason is below the summary table. The screenshot is in
@@ -29,7 +29,7 @@ Start the Audio Tap (`http://localhost:8467`) and open the XTM.
 
 1. Open OUTPUTS → DISTRIBUTION. Click the INPUT screen of a DA and pick a stream (SAP / RAVENNA / THIS TAP). Make
    sure that the screen is green while the stream is heard, with its group and port.
-2. Push an OUTPUT key. Make sure that its screen goes green while it is announced, and that a receiver elsewhere sees
+2. Push an OUTPUT key. Make sure that its screen goes green and its lamp lights while it is announced, and that a receiver elsewhere sees
    a new session with the name of the output (`s=`) and its own `o=`.
 3. Click the screen of an output, type a name and push ENTER. Make sure that the output takes the name. Push ENTER
    with no text. Make sure that the default name comes back.

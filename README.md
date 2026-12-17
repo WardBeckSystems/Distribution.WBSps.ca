@@ -30,10 +30,9 @@ announced again. When the source is gone, they are withdrawn.
 2. Choose at ANNOUNCE how receivers find the outputs: SAP, RAV (RAVENNA) or NMOS. SAP is on at the start.
 3. All eight outputs are on at the start. The number key next to a name switches that output off or on.
 4. Push a name to type a better one, for example the name of the room that listens.
-5. A green name is on the network. On the receiver, pick the stream by that name.
+5. A lit lamp at the left of a name: that output is on the network. On the receiver, pick the stream by that name.
 
-A red name is not announced: rest the pointer on it to see why. (In the looks Ward-Beck.com and McCurdy, all screens have
-one colour: there, the text under the pointer tells you.) If a key shows the yellow alarm TEST MODE, put TEST MODE on
+A dark lamp and a dim name: the output is not announced. Rest the pointer on the name to see why. If a key shows the yellow alarm TEST MODE, put TEST MODE on
 in the Tap first: until then it announces nothing.
 
 ## Controls
@@ -41,7 +40,7 @@ in the Tap first: until then it announces nothing.
 | Control | What it does |
 |---|---|
 | INPUT | The stream that the DA distributes, on a dot-matrix screen. Green while the stream is heard (its multicast group and port show below it), else red. A click lists the streams, in the groups SAP / RAVENNA / THIS TAP. |
-| OUTPUTS 1 … 8 | A screen with the name of the output. A click opens the dot keyboard to name it; ENTER with no text gives the default name again. Green while the output is announced, else red. The key next to it switches that output on or off. |
+| OUTPUTS 1 … 8 | A screen with the name of the output. A click opens the dot keyboard to name it; ENTER with no text gives the default name again. While the output is announced, the lamp at its left is lit and the name is green and bright; else the lamp is dark and the name red and dim, so that it also shows in the looks with one screen colour. The key next to it switches that output on or off. |
 | ANNOUNCE | SAP · RAV · NMOS: where the outputs are announced (SAP; RAVENNA by Bonjour + RTSP; the NMOS node of the Tap as IS-04 senders). |
 
 Rest the pointer on a control to see its API call. Without the Tap, the modules are dim. The bucket polls once a
