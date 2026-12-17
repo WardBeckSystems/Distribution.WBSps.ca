@@ -3,7 +3,7 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M605N Distribution** | ONE STREAM IN, EIGHT NAMED COPIES OUT | [#distribution](https://xtm.wbsps.ca/#distribution) | new; from [M605](https://github.com/WardBeckSystems/MODULES.AMPLIFIERS.M605-Audio-Distribution-Amplifier) | [wbs-dist](https://github.com/WardBeckSystems/Distribution.WBSps.ca/tree/main/rust/src) |
+| **M605N Distribution** | ONE STREAM IN, EIGHT NAMED COPIES OUT | [#distribution](https://xtm.wbsps.ca/#distribution) | new; from [M605](https://github.com/WardBeckSystems/MODULES.AMPLIFIERS.M605-Audio-Distribution-Amplifier) | [wbs-dist](https://github.com/WardBeckSystems/M605N-Distribution.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 The DISTRIBUTION bucket of the Ward-Beck XTM: ten M605N DAs (distribution amplifiers for
@@ -235,7 +235,7 @@ All of them, with their values now: `GET /api/params`.
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-dist`](https://github.com/WardBeckSystems/Distribution.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-dist`](https://github.com/WardBeckSystems/M605N-Distribution.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|

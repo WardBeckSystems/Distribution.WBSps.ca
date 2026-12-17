@@ -7,7 +7,7 @@
       "view": "distribution",
       "archive": null,
       "from": "M605",
-      "core": { "repo": "WardBeckSystems/Distribution.WBSps.ca", "path": "rust/src", "crate": "wbs-dist" },
+      "core": { "repo": "WardBeckSystems/M605N-Distribution.WBSps.ca", "path": "rust/src", "crate": "wbs-dist" },
       "engine": { "plugin": "dist", "device": "DA.*" },
       "io": { "in": "data", "out": "data" },
       "guide": [
