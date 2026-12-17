@@ -65,14 +65,14 @@ pub fn params() -> Vec<wbs_plugin::params::Param> {
     const A: &str = "/api/dist";
     let mut v = Vec::new();
     for (i, id) in crate::RACK.iter().enumerate() {
-        let (p, r) = (format!("dist/{}", i + 1), format!("/das/{id}"));
+        let (p, r, m) = (format!("dist/{}", i + 1), format!("/das/{id}"), crate::label(id));
         let b = |k: &str| format!(r#"{{"id": "{id}", "{k}": $v}}"#);
-        v.push(Param::text(M, format!("{p}/input"), format!("{id} · INPUT")).read(A, format!("{r}/from")).write(A, b("from")).on_air());
+        v.push(Param::text(M, format!("{p}/input"), format!("{m} · INPUT")).read(A, format!("{r}/from")).write(A, b("from")).on_air());
         for (k, w) in [("sap", "SAP"), ("ravenna", "RAVENNA"), ("nmos", "NMOS")] {
-            v.push(Param::boolean(M, format!("{p}/{k}"), format!("{id} · {w}")).read(A, format!("{r}/{k}")).write(A, b(k)).on_air());
+            v.push(Param::boolean(M, format!("{p}/{k}"), format!("{m} · {w}")).read(A, format!("{r}/{k}")).write(A, b(k)).on_air());
         }
         for k in 1..=crate::OUTS {
-            let (op, ol, or) = (format!("{p}/out/{k}"), format!("{id} OUT {k}"), format!("{r}/outs/{}", k - 1));
+            let (op, ol, or) = (format!("{p}/out/{k}"), format!("{m} OUT {k}"), format!("{r}/outs/{}", k - 1));
             let ob = |key: &str| format!(r#"{{"id": "{id}", "out": {k}, "{key}": $v}}"#);
             v.push(Param::boolean(M, format!("{op}/on"), format!("{ol} · ON")).read(A, format!("{or}/on")).write(A, ob("on")).on_air());
             v.push(Param::text(M, format!("{op}/name"), format!("{ol} · NAME")).read(A, format!("{or}/name")).write(A, ob("name")));
@@ -91,6 +91,7 @@ mod tests {
         let d = super::Dist.devices();
         let ids: Vec<&str> = d.iter().take(crate::RACK.len()).map(|d| d.id.as_str()).collect();
         assert_eq!(ids, crate::RACK);
+        assert_eq!(d[1].label, "M605N.2", "the label follows the face, the id stays");
         assert_eq!(d[1].kind, "distribution-amp");
         let outs = d[1].extra["outs"].as_array().unwrap();
         assert_eq!(outs.len(), crate::OUTS);

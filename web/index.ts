@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The DISTRIBUTION rack: ten DAs, one rack. Each DA has:
+ * The DISTRIBUTION bucket: ten M605N DAs, one bucket (the Tap's ids: DA, DA.2 … DA.10). Each DA has:
  *
  *   INPUT     The stream that it distributes, any width: a SAP or RAVENNA stream on the network, or one of the
  *             transmitters of this TAP. Its screen is green while the stream is heard. A click lists the streams.
@@ -34,8 +34,8 @@ export const DA_IDS = Array.from({ length: 10 }, (_, i) => (i ? `DA.${i + 1}` : 
 /** Escapes text for HTML. */
 const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-/** Gives the model text of an id: "DA.2" → "DA 2". */
-const model = (id: string) => id.replace('.', ' ');
+/** Gives the model text of an id: "DA" → "M605N", "DA.2" → "M605N 2". Why: the Tap keeps the ids DA …; the face shows the model number. */
+const model = (id: string) => id.replace(/^DA/, 'M605N').replace('.', ' ');
 /** The shown names of the protocols of a source. */
 const PROTO: Record<string, string> = { sap: 'SAP', ravenna: 'RAVENNA', mine: 'THIS TAP' };
 /** The three ANNOUNCE keys: the field, the label, and the title. */

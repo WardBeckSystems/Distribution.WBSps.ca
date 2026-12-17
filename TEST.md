@@ -1,4 +1,4 @@
-# Test: DISTRIBUTION
+# Test: M605N DISTRIBUTION
 
 Ten DAs: one stream in, eight outputs. Each output is the same stream, announced again under its own SDP.
 
@@ -16,8 +16,8 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Check | What it checks |
 |---|---|
 | Links | Each link in the Markdown and HTML of this repo goes to a file that git tracks, and each `#anchor` goes to a heading. |
-| `cargo test -p wbs-dist` (in the checkout of the Audio Tap) | The ids and default names. The SDP of an output (same stream, own name and session, `i=`, signal path). The outputs wanted and the error of a lost source. Save and load. Which bodies start an output. The devices list (the ten DAs). The install profile refuses an output on, but not off. Each registry parameter reads a value, and each set body parses. |
-| The XTM, headless, on OUTPUTS → DISTRIBUTION | Min. 10 modules. DA and DA 10 show. 80 `.da-row` items. No part is outside its module. No script error. |
+| `cargo test -p wbs-dist` (in the checkout of the Audio Tap) | The ids, their labels (M605N.2) and the default names. The SDP of an output (same stream, own name and session, `i=`, signal path). The outputs wanted and the error of a lost source. Save and load. Which bodies start an output. The devices list (the ten DAs). The install profile refuses an output on, but not off. Each registry parameter reads a value, and each set body parses. |
+| The XTM, headless, on OUTPUTS → DISTRIBUTION | Min. 10 modules. M605N and M605N 10 show. 80 `.da-row` items. No part is outside its module. No script error. |
 | `GET /api/dist` (only when the Tap answers on :8467) | Status 200, JSON with the keys `das`, `outs` and `sources` |
 
 Exit 0: each check passed or was skipped. On a failure, the reason is below the summary table. The screenshot is in

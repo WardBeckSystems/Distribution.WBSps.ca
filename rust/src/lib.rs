@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! DISTRIBUTION (the DISTRIBUTION tab of the XTM): distribution amplifiers for streams. A DA takes one stream of any
+//! M605N, DISTRIBUTION (the DISTRIBUTION tab of the XTM): distribution amplifiers for streams. A DA takes one stream of any
 //! width (1 … 64 channels: a SAP or RAVENNA stream on the network, or one of the transmitters of this Tap), and makes
 //! eight outputs of it.
 //!
@@ -12,7 +12,7 @@
 //! ```text
 //!   s=  the name of the output (default "<source> <n>"; the user can name it)
 //!   o=  its own session id, so a receiver sees eight sessions, not one
-//!   i=  the i= of the source, then "Distributed by DA.2 OUT 3 from <source>"
+//!   i=  the i= of the source, then "Distributed by M605N.2 OUT 3 from <source>"
 //! ```
 //!
 //! It goes on SAP and / or RAVENNA and / or NMOS (the three keys of the DA). An output is never a "double" of its own
@@ -24,7 +24,7 @@
 //! POST /api/dist {id, from?: <source key> | "", sap?, ravenna?, nmos?}
 //!                {id, out: 1…8, name?: text ("" = the default), on?: bool}
 //! ```
-//! The ids are DA, DA.2 … DA.99 (the rack: DA … DA.10). The Tap keeps them in dist.json next to the log. The first
+//! The ids are DA, DA.2 … DA.99 (the rack: DA … DA.10). A person reads them as M605N, M605N.2 … ([`label`]). The Tap keeps them in dist.json next to the log. The first
 //! time, it takes them from "dist" in discovery.json, where they were while this was part of Discovery.
 //!
 //! The face is web/ of this repo (the DISTRIBUTION tab of the XTM). This crate is its Audio Tap plugin, built in the
@@ -96,6 +96,13 @@ pub(crate) fn state() -> MutexGuard<'static, BTreeMap<String, Da>> {
 pub fn valid_id(id: &str) -> bool {
     let mut p = id.split('.');
     p.next() == Some("DA") && p.next().is_none_or(|n| n.parse::<u32>().is_ok_and(|n| (2..100).contains(&n))) && p.next().is_none()
+}
+
+/// Gives what a person reads for a DA id: the model number of the face, "DA.2" → "M605N.2".
+///
+/// Why: the ids are kept in dist.json and called by clients, so they stay; the labels follow the face.
+pub fn label(id: &str) -> String {
+    id.strip_prefix("DA").map_or_else(|| id.to_string(), |n| format!("M605N{n}"))
 }
 
 /// Gives the id of the wrapped stream of an output: "DA.2/3". Why: Discovery and the session id use it.
@@ -235,6 +242,7 @@ mod tests {
         assert!(valid_id("DA") && valid_id("DA.10") && valid_id("DA.99"));
         assert!(!valid_id("DA.1") && !valid_id("DB") && !valid_id("DA.2.3") && !valid_id("DA.100"));
         assert_eq!(wrap_id("DA.2", 2), "DA.2/3");
+        assert_eq!((label("DA"), label("DA.10")), ("M605N".to_string(), "M605N.10".to_string()));
         assert_eq!(default_name("32ME STREAM", 0), "32ME STREAM 1");
     }
 

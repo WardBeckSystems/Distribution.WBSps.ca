@@ -1,0 +1,22 @@
+{
+  "modules": [
+    {
+      "model": "M605N",
+      "name": "Distribution",
+      "does": "ONE STREAM IN, EIGHT NAMED COPIES OUT",
+      "view": "distribution",
+      "archive": null,
+      "from": "M605",
+      "core": { "repo": "WardBeckSystems/Distribution.WBSps.ca", "path": "rust/src", "crate": "wbs-dist" },
+      "engine": { "plugin": "dist", "device": "DA.*" },
+      "io": { "in": "data", "out": "data" },
+      "guide": [
+        "PICK the stream at INPUT.",
+        "SET ANNOUNCE to SAP, RAV or NMOS.",
+        "PUSH 1 to 8 to switch an output.",
+        "PUSH a name in OUTPUTS to change it.",
+        "WATCH INPUT. The stream's address shows under it."
+      ]
+    }
+  ]
+}

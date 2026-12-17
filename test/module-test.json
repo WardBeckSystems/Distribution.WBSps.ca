@@ -1,6 +1,6 @@
 {
   "views": [
-    {"view": "distribution", "minModules": 10, "models": ["DA", "DA 10"], "selectors": {".da-row": 80}}
+    {"view": "distribution", "minModules": 10, "models": ["M605N", "M605N 10"], "selectors": {".da-row": 80}}
   ],
   "rust": {"crates": ["wbs-dist"]},
   "api": [

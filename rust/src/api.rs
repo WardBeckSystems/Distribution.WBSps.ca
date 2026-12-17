@@ -6,7 +6,7 @@
 //! Used by: lib.rs (re-exports `status`, `devices`, `control`, `would_start`), plugin.rs.
 
 use crate::store::save;
-use crate::{clean_name, default_name, sources, state, sync, valid_id, wrap_id, Da, OUTS, OWNER, RACK};
+use crate::{clean_name, default_name, label, sources, state, sync, valid_id, wrap_id, Da, OUTS, OWNER, RACK};
 use serde_json::{json, Map, Value};
 use wbs_common::dry_run;
 use wbs_plugin::services;
@@ -97,7 +97,7 @@ pub fn devices() -> Vec<wbs_plugin::Device> {
                 })
                 .collect();
             wbs_plugin::Device {
-                label: id.clone(),
+                label: label(&id),
                 kind: "distribution-amp".into(),
                 on: !da.from.is_empty() && da.error.is_none(),
                 reads: if da.from.is_empty() { Vec::new() } else { vec![da.from.clone()] },

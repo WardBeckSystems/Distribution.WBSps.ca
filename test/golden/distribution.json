@@ -2,7 +2,7 @@
   "view": "distribution",
   "modules": [
     {
-      "model": "DA",
+      "model": "M605N",
       "keys": 20,
       "lit": [
         2,
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "model": "DA 2",
+      "model": "M605N 2",
       "keys": 20,
       "lit": [
         2,
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "model": "DA 3",
+      "model": "M605N 3",
       "keys": 20,
       "lit": [
         2,
@@ -107,7 +107,7 @@
       ]
     },
     {
-      "model": "DA 4",
+      "model": "M605N 4",
       "keys": 20,
       "lit": [
         2,
@@ -142,7 +142,7 @@
       ]
     },
     {
-      "model": "DA 5",
+      "model": "M605N 5",
       "keys": 20,
       "lit": [
         2,
@@ -177,7 +177,7 @@
       ]
     },
     {
-      "model": "DA 6",
+      "model": "M605N 6",
       "keys": 20,
       "lit": [
         2,
@@ -212,7 +212,7 @@
       ]
     },
     {
-      "model": "DA 7",
+      "model": "M605N 7",
       "keys": 20,
       "lit": [
         2,
@@ -247,7 +247,7 @@
       ]
     },
     {
-      "model": "DA 8",
+      "model": "M605N 8",
       "keys": 20,
       "lit": [
         2,
@@ -282,7 +282,7 @@
       ]
     },
     {
-      "model": "DA 9",
+      "model": "M605N 9",
       "keys": 20,
       "lit": [
         2,
@@ -317,7 +317,7 @@
       ]
     },
     {
-      "model": "DA 10",
+      "model": "M605N 10",
       "keys": 20,
       "lit": [
         2,
