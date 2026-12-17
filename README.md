@@ -87,7 +87,7 @@ second, and only while it shows.
 <!-- made:io -->
 In: data only, no audio; out: data only, no audio.
 
-Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `dist/1/input` is `GetDist1Input` and `SetDist1Input`.
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `dist/1/input` is `GetDist1Input` and `SetDist1Input`; by OSC, the address `/dist/1/input`.
 <!-- /made:io -->
 
 ## API
