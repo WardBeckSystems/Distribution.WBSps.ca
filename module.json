@@ -12,7 +12,7 @@
       "io": { "in": "data", "out": "data" },
       "guide": [
         "PICK the stream at INPUT.",
-        "SET ANNOUNCE to SAP, RAV or NMOS.",
+        "SET ANNOUNCE so others can find it.",
         "PUSH 1 to 8 to switch an output.",
         "PUSH a name in OUTPUTS to change it.",
         "WATCH OUTPUTS. A lamp lights at each name."

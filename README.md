@@ -55,7 +55,7 @@ Hold the model number M605N for 0.6 s: the board opens.
 Open the XTM at [#distribution](https://xtm.wbsps.ca/#distribution). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
 1. PICK the stream at INPUT.
-2. SET ANNOUNCE to SAP, RAV or NMOS.
+2. SET ANNOUNCE so others can find it.
 3. PUSH 1 to 8 to switch an output.
 4. PUSH a name in OUTPUTS to change it.
 5. WATCH OUTPUTS. A lamp lights at each name.
