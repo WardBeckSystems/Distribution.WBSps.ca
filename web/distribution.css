@@ -17,5 +17,3 @@
 .da-row .wbs-key { width: var(--wbs-keyw, 19px); }
 :is(.da-src, .da-name):is(:hover, :focus-visible) { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
 .ir-idle :is(.da-src, .da-name) { cursor: default; outline: none; }
-/* DISTRIBUTION at the foot is the longest word of the half beside the screw: a little smaller, so it is not cut */
-.da-mod > .wbs-mod-does { font-size: 0.5rem; letter-spacing: 0; padding: 0 3px 0 6px; }
