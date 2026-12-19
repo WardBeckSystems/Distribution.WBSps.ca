@@ -12,10 +12,10 @@
       "io": { "in": "data", "out": "data" },
       "guide": [
         "PICK the stream at INPUT.",
-        "SET ANNOUNCE so others can find it.",
-        "PUSH 1 to 8 to switch an output.",
+        "WATCH SAP lit at ANNOUNCE: others find it.",
         "PUSH a name in OUTPUTS to change it.",
-        "WATCH OUTPUTS. A lamp lights at each name."
+        "TYPE the new name.",
+        "WATCH OUTPUTS: each name turns green and bright."
       ]
     }
   ]
